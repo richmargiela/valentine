@@ -1,0 +1,502 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Be My Valentine?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+
+  <style>
+    :root{
+      --bg1:#fff1f6;
+      --bg2:#ffe6f0;
+      --card:#ffffffcc;
+      --text:#1f1f1f;
+      --muted:#6b6b6b;
+      --yes:#ff4d88;
+      --yesHover:#ff2f76;
+      --no:#2f2f2f;
+      --shadow: 0 18px 50px rgba(0,0,0,.12);
+      --radius: 24px;
+    }
+
+
+    *{ box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 0%, var(--bg2), transparent 60%),
+                  radial-gradient(900px 700px at 85% 20%, #ffd1e3, transparent 55%),
+                  linear-gradient(180deg, var(--bg1), #fff);
+      overflow:hidden;
+    }
+
+
+    .wrap{
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      position:relative;
+    }
+
+
+    .card{
+      width:min(520px, 92vw);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 20px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(255,77,136,.12);
+      border: 1px solid rgba(255,77,136,.22);
+      font-weight:600;
+      font-size: 13px;
+      color:#b3124a;
+    }
+
+
+    h1{
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      font-size: clamp(34px, 4.5vw, 46px);
+      line-height:1.1;
+      margin: 14px 0 6px;
+      letter-spacing:.2px;
+    }
+
+
+    p{
+      margin:0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+
+    .gif{
+      width: 100%;
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(0,0,0,.06);
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      aspect-ratio: 16 / 10;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+    }
+
+
+    .gif img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+
+
+    .actions{
+      margin-top: 16px;
+      display:flex;
+      gap: 12px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+
+    button{
+      border:none;
+      cursor:pointer;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+
+    #yesBtn{
+      background: var(--yes);
+      color:white;
+      box-shadow: 0 12px 24px rgba(255,77,136,.25);
+      min-width: 150px;
+    }
+    #yesBtn:hover{ background: var(--yesHover); transform: translateY(-1px) scale(1.01); }
+    #yesBtn:active{ transform: translateY(1px) scale(.99); }
+
+
+    /* The NO button starts inside the card, but becomes absolute when it starts running away. */
+    #noBtn{
+      background: rgba(47,47,47,.08);
+      color: var(--no);
+      border: 1px solid rgba(0,0,0,.10);
+      min-width: 150px;
+      position: relative;
+    }
+    #noBtn:hover{ transform: translateY(-1px); }
+    #noBtn:active{ transform: translateY(1px); }
+
+
+    /* Success state */
+    .success .badge{
+      background: rgba(34,197,94,.12);
+      border-color: rgba(34,197,94,.25);
+      color: #0e7a33;
+    }
+    .success #yesBtn{
+      background: #22c55e;
+      box-shadow: 0 12px 24px rgba(34,197,94,.24);
+    }
+    .success #yesBtn:hover{ background:#16a34a; }
+
+
+    .footerNote{
+      margin-top: 14px;
+      text-align:center;
+      font-size: 12px;
+      color: rgba(0,0,0,.42);
+    }
+
+
+    /* Confetti + hearts */
+    .confetti, .heart{
+      position: fixed;
+      top: -20px;
+      left: 50%;
+      pointer-events:none;
+      z-index: 9999;
+      opacity: .95;
+      transform: translateX(-50%);
+    }
+
+
+    .confetti{
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: fall linear forwards;
+    }
+
+
+    @keyframes fall {
+      0%   { transform: translate(var(--x), -30px) rotate(0deg); }
+      100% { transform: translate(var(--x2), calc(100vh + 40px)) rotate(720deg); }
+    }
+
+
+    .heart{
+      font-size: 18px;
+      animation: floatUp ease-out forwards;
+      text-shadow: 0 8px 20px rgba(0,0,0,.15);
+    }
+
+
+    @keyframes floatUp{
+      0%   { transform: translate(var(--hx), calc(100vh - 120px)) scale(.9); opacity: 0; }
+      10%  { opacity: .95; }
+      100% { transform: translate(var(--hx2), -80px) scale(1.25); opacity: 0; }
+    }
+
+
+    /* Mobile niceness */
+    @media (max-width: 420px){
+      #yesBtn, #noBtn{ min-width: 140px; }
+      .card{ padding: 18px 16px 16px; }
+    }
+  </style>
+</head>
+
+
+<body>
+  <div class="wrap" id="wrap">
+    <div class="card" id="card">
+      <div class="badge" id="badge">💌 important question</div>
+      <h1 id="title">Will you be my Valentine?</h1>
+      <p id="subtitle">Be honest… but also choose wisely 😭</p>
+
+
+      <div class="gif">
+        <img id="gifImg" alt="Valentine gif" />
+      </div>
+
+
+      <div class="actions">
+        <button id="yesBtn">💖 Yes</button>
+        <button id="noBtn">💔 No</button>
+      </div>
+
+
+      <div class="footerNote" id="footerNote">Tip: try clicking “No” if you enjoy suffering.</div>
+    </div>
+  </div>
+
+
+  <script>
+    /***********************
+     * EDIT THESE SETTINGS *
+     ***********************/
+    const GIRL_NAME = ""; // e.g. "Aaliyah" (leave blank if you want it generic)
+
+
+    // Swap these with your favorite GIF URLs if you want.
+    // If a GIF doesn’t load, paste a different direct .gif URL.
+    const GIF_BEGGING = "https://media.giphy.com/media/TkBoNth0Ps3Vm/giphy.gif";
+    const GIF_CELEBRATE = "https://media.giphy.com/media/3o6gbeVN2ZPbG2COKA/giphy.gif";
+
+
+    /***********************
+     * ELEMENT REFERENCES  *
+     ***********************/
+    const card = document.getElementById("card");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const gifImg = document.getElementById("gifImg");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const footerNote = document.getElementById("footerNote");
+    const badge = document.getElementById("badge");
+
+
+    const noPhrases = [
+      "💔 No",
+      "Are you sure?",
+      "Please reconsider 😭",
+      "Don’t do me like that",
+      "Think again 😌",
+      "Be fr…",
+      "That’s crazy",
+      "Wrong answer",
+      "Try “Yes” 😇"
+    ];
+    let noMoves = 0;
+    let noUnlocked = false; // if you ever want to allow clicking No, set true
+    let yesClicked = false;
+
+
+    // Personalize header
+    if (GIRL_NAME && GIRL_NAME.trim().length > 0){
+      title.textContent = `Will you be my Valentine, ${GIRL_NAME.trim()}?`;
+    }
+
+
+    // Load initial GIF with fallback handling
+    function setGif(src){
+      gifImg.src = src;
+    }
+    setGif(GIF_BEGGING);
+
+
+    gifImg.addEventListener("error", () => {
+      // If a GIF link fails, show a friendly fallback message in console
+      console.warn("GIF failed to load. Try replacing GIF_BEGGING / GIF_CELEBRATE with another direct .gif URL.");
+    });
+
+
+    /***********************
+     * NO BUTTON RUNAWAY   *
+     ***********************/
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+
+    function moveNoButton(){
+      if (yesClicked || noUnlocked) return;
+
+
+      noMoves++;
+
+
+      // Escalate text
+      const phrase = noPhrases[Math.min(noMoves, noPhrases.length - 1)];
+      noBtn.textContent = phrase;
+
+
+      // Make it harder over time
+      const scale = clamp(1 - (noMoves * 0.03), 0.72, 1);
+      noBtn.style.transform = `scale(${scale})`;
+
+
+      // Teleport within viewport bounds
+      const btnRect = noBtn.getBoundingClientRect();
+      const padding = 18;
+
+
+      const maxX = window.innerWidth - btnRect.width - padding;
+      const maxY = window.innerHeight - btnRect.height - padding;
+
+
+      const x = Math.random() * (maxX - padding) + padding;
+      const y = Math.random() * (maxY - padding) + padding;
+
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+      noBtn.style.zIndex = 9998;
+
+
+      // After enough attempts, it briefly disappears for drama
+      if (noMoves >= 7){
+        noBtn.style.opacity = "0.0";
+        setTimeout(() => noBtn.style.opacity = "1.0", 420);
+      }
+    }
+
+
+    // Desktop hover / pointer
+    noBtn.addEventListener("pointerenter", moveNoButton);
+
+
+    // Mobile tap: as soon as they try, it escapes
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+
+    // If they manage to click it somehow
+    noBtn.addEventListener("click", (e) => {
+      if (!noUnlocked){
+        e.preventDefault();
+        moveNoButton();
+      } else {
+        alert("Okay… pain. 😔");
+      }
+    });
+
+
+    /***********************
+     * YES BUTTON SUCCESS  *
+     ***********************/
+    function fireConfetti(count = 120){
+      for (let i = 0; i < count; i++){
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+
+
+        const x1 = (Math.random() * 100 - 50).toFixed(2) + "vw";
+        const x2 = (Math.random() * 100 - 50).toFixed(2) + "vw";
+        piece.style.setProperty("--x", x1);
+        piece.style.setProperty("--x2", x2);
+
+
+        piece.style.left = (Math.random() * 100) + "vw";
+        piece.style.animationDuration = (Math.random() * 1.3 + 1.6) + "s";
+        piece.style.animationDelay = (Math.random() * 0.15) + "s";
+
+
+        // Don’t specify exact brand colors; keep it random-ish
+        const hue = Math.floor(Math.random() * 360);
+        piece.style.background = `hsl(${hue} 90% 60%)`;
+
+
+        document.body.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove());
+      }
+    }
+
+
+    function floatHearts(count = 18){
+      const hearts = ["💖","💘","💗","💕","💓","💞","😍"];
+      for (let i = 0; i < count; i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+
+        const hx = (Math.random() * 100 - 50).toFixed(2) + "vw";
+        const hx2 = (Math.random() * 100 - 50).toFixed(2) + "vw";
+        h.style.setProperty("--hx", hx);
+        h.style.setProperty("--hx2", hx2);
+
+
+        h.style.left = (Math.random() * 100) + "vw";
+        h.style.animationDuration = (Math.random() * 1.6 + 2.2) + "s";
+        h.style.animationDelay = (Math.random() * 0.25) + "s";
+
+
+        document.body.appendChild(h);
+        h.addEventListener("animationend", () => h.remove());
+      }
+    }
+
+
+    yesBtn.addEventListener("click", () => {
+      if (yesClicked) return;
+      yesClicked = true;
+
+
+      card.classList.add("success");
+      badge.textContent = "✅ correct answer";
+      title.textContent = "YAYYYYY 💕";
+      subtitle.textContent = "You just made me the happiest person alive.";
+      footerNote.textContent = "Now come here 😌";
+
+
+      setGif(GIF_CELEBRATE);
+
+
+      // Disable the no button entirely after yes
+      noBtn.disabled = true;
+      noBtn.style.opacity = "0.45";
+      noBtn.style.cursor = "not-allowed";
+
+
+      fireConfetti(140);
+      floatHearts(22);
+
+
+      // A little extra burst
+      setTimeout(() => { fireConfetti(90); floatHearts(14); }, 450);
+    });
+
+
+    /***********************
+     * OPTIONAL: PROXIMITY *
+     * Make "No" run away  *
+     * even before hover   *
+     ***********************/
+    window.addEventListener("pointermove", (e) => {
+      if (yesClicked || noUnlocked) return;
+
+
+      const rect = noBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+
+      // If the cursor gets close, it panics
+      const panicRadius = clamp(120 - noMoves*6, 55, 120);
+      if (dist < panicRadius){
+        moveNoButton();
+      }
+    });
+  </script>
+</body>
+</html>
